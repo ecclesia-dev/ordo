@@ -1,0 +1,13 @@
+[package]
+name = "ordo"
+version = "0.1.0"
+edition = "2021"
+description = "1962 Roman Rite liturgical calendar for the terminal"
+authors = ["ecclesia-dev"]
+
+[[bin]]
+name = "ordo"
+path = "src/main.rs"
+
+[dependencies]
+chrono = "0.4"
