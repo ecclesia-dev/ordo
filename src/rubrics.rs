@@ -48,6 +48,7 @@ pub enum CelebrationSource {
 }
 
 impl CelebrationSource {
+    #[allow(dead_code)]
     pub fn label(&self) -> &'static str {
         match self {
             CelebrationSource::Temporal  => "Temporal",
@@ -58,7 +59,7 @@ impl CelebrationSource {
 
 /// Apply 1962 precedence rules to determine what is celebrated on a given day.
 pub fn resolve_day(
-    date: NaiveDate,
+    _date: NaiveDate,   // Reserved for transferred feast tracking in future versions
     temporal: &TemporalFeast,
     sanctoral: Option<&SanctoralFeast>,
 ) -> DayResolution {
@@ -159,7 +160,7 @@ pub fn resolve_day(
             match s.class {
                 Class::I | Class::II => {
                     // Sanctoral displaces Sunday; Sunday is commemorated
-                    let mut comms = vec![temporal_info.clone()];
+                    let comms = vec![temporal_info.clone()];
                     return DayResolution {
                         principal: s.clone(),
                         commemorations: comms,
@@ -242,7 +243,6 @@ mod tests {
     use super::*;
     use crate::calendar::{compute_year, get_temporal};
     use crate::sanctoral::SanctoralFeast;
-    use chrono::NaiveDate;
 
     #[test]
     fn test_easter_wins_over_sanctoral() {

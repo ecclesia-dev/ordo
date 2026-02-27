@@ -82,6 +82,14 @@ fn main() {
     let args: Vec<String> = env::args().collect();
     let do_path = get_do_path();
 
+    // Warn early if the data directory is missing so users know why names look generic
+    if !do_path.exists() {
+        eprintln!("Warning: Divinum Officium data not found at '{}'.", do_path.display());
+        eprintln!("         Feast names will be generic placeholders.");
+        eprintln!("         Set DIVINUM_OFFICIUM_DATA to your divinum-officium data root.");
+        eprintln!();
+    }
+
     match args.len() {
         // ordo (no args) — today
         1 => {
@@ -100,7 +108,14 @@ fn main() {
             } else {
                 // Try parsing as YYYY-MM-DD
                 match NaiveDate::parse_from_str(arg, "%Y-%m-%d") {
-                    Ok(date) => process_date(date, &do_path, false),
+                    Ok(date) => {
+                        let y = date.year();
+                        if !(1583..=9999).contains(&y) {
+                            eprintln!("Error: year {} is out of supported range (1583–9999).", y);
+                            std::process::exit(1);
+                        }
+                        process_date(date, &do_path, false);
+                    }
                     Err(_) => {
                         eprintln!("Error: invalid date '{}'. Use YYYY-MM-DD format.", arg);
                         eprintln!("Run 'ordo --help' for usage.");
@@ -119,7 +134,11 @@ fn main() {
                 if parts.len() == 2 {
                     let year: i32 = parts[0].parse().unwrap_or(0);
                     let month: u32 = parts[1].parse().unwrap_or(0);
-                    if year > 0 && month >= 1 && month <= 12 {
+                    if !(1583..=9999).contains(&year) {
+                        eprintln!("Error: year {} is out of supported range (1583–9999).", year);
+                        eprintln!("       The Gregorian calendar took effect in 1583.");
+                        std::process::exit(1);
+                    } else if month >= 1 && month <= 12 {
                         print_month(year, month, &do_path);
                     } else {
                         eprintln!("Error: invalid month '{}'. Use YYYY-MM format.", month_str);

@@ -33,12 +33,13 @@ impl Season {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[allow(dead_code)]
 pub enum Class {
     I   = 4,
     II  = 3,
     III = 2,
     IV  = 1,
-    Feria = 0,
+    Feria = 0,  // Reserved for purely feria days; not yet constructed in this version
 }
 
 impl Class {
@@ -52,6 +53,7 @@ impl Class {
         }
     }
 
+    #[allow(dead_code)]
     pub fn from_priority(p: f64) -> Class {
         if p >= 6.0 { Class::I }
         else if p >= 4.5 { Class::II }
@@ -81,6 +83,7 @@ impl LiturgicalColor {
             LiturgicalColor::Rose   => "Rose",
         }
     }
+    #[allow(dead_code)]
     pub fn symbol(&self) -> &'static str {
         match self {
             LiturgicalColor::White  => "⬜",
@@ -102,6 +105,7 @@ pub enum FastingStatus {
 }
 
 impl FastingStatus {
+    #[allow(dead_code)]
     pub fn name(&self) -> &'static str {
         match self {
             FastingStatus::None             => "None",
@@ -132,7 +136,8 @@ pub struct LiturgicalYear {
     pub sacred_heart: NaiveDate,
     pub christ_king: NaiveDate,  // Last Sunday of October in 1962
     pub advent1: NaiveDate,
-    pub gaudete: NaiveDate,      // 3rd Sunday of Advent
+    #[allow(dead_code)]
+    pub gaudete: NaiveDate,      // 3rd Sunday of Advent (used internally; exposed for future callers)
     // Ember days
     pub ember_lent: [NaiveDate; 3],     // Wed, Fri, Sat
     pub ember_pentecost: [NaiveDate; 3],
@@ -157,15 +162,6 @@ pub fn compute_easter(year: i32) -> NaiveDate {
     let month = (h + l - 7 * m + 114) / 31;
     let day = ((h + l - 7 * m + 114) % 31) + 1;
     NaiveDate::from_ymd_opt(year, month as u32, day as u32).unwrap()
-}
-
-/// Next weekday on or after a given date
-fn next_weekday_on_or_after(date: NaiveDate, wd: Weekday) -> NaiveDate {
-    let mut d = date;
-    while d.weekday() != wd {
-        d += Duration::days(1);
-    }
-    d
 }
 
 /// Next weekday strictly after a given date
@@ -220,9 +216,6 @@ pub fn compute_year(year: i32) -> LiturgicalYear {
     // Ash Wednesday = Day 0, next Sun = Day 4, Ember Wed = Day 7+3 = no...
     // Traditional: Ember Wed of Lent = Wed after 1st Sunday of Lent
     let first_sun_lent = ash_wednesday + Duration::days(4);
-    let ember_lent_wed = next_weekday_after(first_sun_lent - Duration::days(1), Weekday::Wed);
-    // Actually for Lent: the Ember days are Wed, Fri, Sat of the FIRST WEEK of Lent
-    // The first week of Lent begins on Ash Wednesday. So: Ember Wed = same week as Ash Wed = Ash Wed itself? No...
     // Per traditional 1962: Quatuor Anni Tempora in Lent = Wed, Fri, Sat AFTER 1st Sunday of Lent
     let ember_lent = [
         next_weekday_after(first_sun_lent - Duration::days(1), Weekday::Wed),
@@ -283,13 +276,10 @@ pub fn compute_year(year: i32) -> LiturgicalYear {
 pub fn year_for_date(date: NaiveDate) -> LiturgicalYear {
     let y = date.year();
     let ly = compute_year(y);
-    // If the date is before Advent I of the current year but it might be in
-    // the previous year's Advent, check. For dates Jan-Nov, just use current year.
-    // For dates in Dec before Advent I (shouldn't happen since Advent I is always in late Nov/early Dec)
-    // but we handle it:
+    // The liturgical year begins on Advent I.  A date on or after Advent I
+    // belongs to the NEXT liturgical year (e.g. Advent 2025 uses 2026 Easter).
     if date >= ly.advent1 {
-        // Use next year's data for computing next advent etc., but current year is correct
-        ly
+        compute_year(y + 1)
     } else {
         ly
     }
@@ -306,7 +296,6 @@ pub fn get_season(date: NaiveDate, ly: &LiturgicalYear) -> Season {
         }
     }
 
-    let christmas = NaiveDate::from_ymd_opt(ly.year, 12, 25).unwrap();
     let jan6 = NaiveDate::from_ymd_opt(ly.year, 1, 6).unwrap();
 
     // Check Christmas season (Dec 25 through Jan 5)
@@ -372,7 +361,8 @@ pub struct TemporalFeast {
     pub name: String,
     pub class: Class,
     pub color: LiturgicalColor,
-    pub season: Season,
+    #[allow(dead_code)]
+    pub season: Season,           // Stored for future use; season is currently queried separately
     pub is_sunday: bool,
     pub is_privileged_feria: bool,
 }
@@ -607,11 +597,12 @@ pub fn get_temporal(date: NaiveDate, ly: &LiturgicalYear) -> TemporalFeast {
         };
     }
 
-    // Eastertide ferias
-    if !is_sun && days_from_easter > 6 && days_from_easter < 49 {
+    // Ascension octave ferias (days 40–48 from Easter, excluding Ascension itself on day 39)
+    // Must be checked BEFORE the general Eastertide feria fallback — these are Class III.
+    if days_from_easter > 39 && days_from_easter < 49 && !is_sun {
         return TemporalFeast {
-            name: "Feria in Eastertide".into(),
-            class: Class::IV,
+            name: "Feria within the Octave of Ascension".into(),
+            class: Class::III,
             color: LiturgicalColor::White,
             season,
             is_sunday: false,
@@ -619,11 +610,11 @@ pub fn get_temporal(date: NaiveDate, ly: &LiturgicalYear) -> TemporalFeast {
         };
     }
 
-    // Ascension octave ferias (days 40-48 from Easter, not Thursday)
-    if days_from_easter > 39 && days_from_easter < 49 && !is_sun {
+    // Eastertide ferias (general fallback, Class IV)
+    if !is_sun && days_from_easter > 6 && days_from_easter < 49 {
         return TemporalFeast {
-            name: "Feria within the Octave of Ascension".into(),
-            class: Class::III,
+            name: "Feria in Eastertide".into(),
+            class: Class::IV,
             color: LiturgicalColor::White,
             season,
             is_sunday: false,
@@ -827,7 +818,6 @@ pub fn get_temporal(date: NaiveDate, ly: &LiturgicalYear) -> TemporalFeast {
     }
 
     // Christmas season ferias
-    let christmas_current = NaiveDate::from_ymd_opt(ly.year, 12, 25);
     if date.month() == 12 && date.day() > 25 {
         return TemporalFeast {
             name: format!("Day {} within the Octave of Christmas", date.day() - 24),

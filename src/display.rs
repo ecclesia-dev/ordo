@@ -9,7 +9,6 @@ const RESET: &str = "\x1b[0m";
 const BOLD: &str = "\x1b[1m";
 const DIM: &str = "\x1b[2m";
 const WHITE_FG: &str = "\x1b[97m";
-const WHITE_BG: &str = "\x1b[47m";
 const RED_FG: &str = "\x1b[91m";
 const GREEN_FG: &str = "\x1b[92m";
 const PURPLE_FG: &str = "\x1b[95m";
@@ -17,6 +16,19 @@ const BLACK_FG: &str = "\x1b[90m";
 const ROSE_FG: &str = "\x1b[35m";
 const CYAN_FG: &str = "\x1b[96m";
 const YELLOW_FG: &str = "\x1b[93m";
+
+/// Char-aware string truncation — avoids panicking on multi-byte UTF-8 characters.
+/// Returns a string truncated to at most `max_chars` Unicode scalar values,
+/// appending "…" if the original was longer.
+fn truncate_chars(s: &str, max_chars: usize) -> String {
+    let mut chars = s.chars();
+    let truncated: String = chars.by_ref().take(max_chars).collect();
+    if chars.next().is_some() {
+        format!("{}…", truncated)
+    } else {
+        truncated
+    }
+}
 
 fn color_for(color: &LiturgicalColor) -> &'static str {
     match color {
@@ -128,7 +140,7 @@ pub fn print_day(
 pub fn print_day_compact(
     date: NaiveDate,
     resolution: &DayResolution,
-    season: &Season,
+    _season: &Season,   // Reserved for future compact-mode season column
     fasting: &FastingStatus,
 ) {
     let p = &resolution.principal;
@@ -143,10 +155,10 @@ pub fn print_day_compact(
         FastingStatus::FastAndAbstinence => "✦",
     };
 
-    // Truncate feast name for compact view
+    // Truncate feast name for compact view (char-aware — safe for accented/UTF-8 names)
     let name = &p.name;
-    let name_display = if name.len() > 50 {
-        format!("{}…", &name[..48])
+    let name_display = if name.chars().count() > 50 {
+        truncate_chars(name, 48)
     } else {
         name.clone()
     };
@@ -162,8 +174,8 @@ pub fn print_day_compact(
     // Show commemorations in compact mode
     for comm in &resolution.commemorations {
         let cfg = color_for(&comm.color);
-        let cname = if comm.name.len() > 45 {
-            format!("{}…", &comm.name[..43])
+        let cname = if comm.name.chars().count() > 45 {
+            truncate_chars(&comm.name, 43)
         } else {
             comm.name.clone()
         };

@@ -12,7 +12,8 @@ pub struct SanctoralFeast {
     pub name: String,
     pub class: Class,
     pub color: LiturgicalColor,
-    pub do_key: String, // e.g. "01-06"
+    #[allow(dead_code)]
+    pub do_key: String,  // e.g. "01-06" — stored for future DO data integration
 }
 
 /// Parse a Divinum Officium Sancti text file.
