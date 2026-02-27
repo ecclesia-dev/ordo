@@ -114,8 +114,8 @@ fn sanctoral_rank_1962(key: &str) -> Option<(Class, LiturgicalColor)> {
         "02-06" => Some((Class::III, LiturgicalColor::Red)),    // Sts. Paul Miki etc.
         "02-07" => Some((Class::IV, LiturgicalColor::White)),   // St. Romuald
         "02-08" => Some((Class::IV, LiturgicalColor::White)),   // St. John of Matha
-        "02-09" => Some((Class::III, LiturgicalColor::Red)),    // St. Cyril of Alexandria
-        "02-10" => Some((Class::III, LiturgicalColor::Red)),    // St. Scholastica
+        "02-09" => Some((Class::III, LiturgicalColor::White)),  // St. Cyril of Alexandria (Bishop-Doctor-Confessor, not Martyr)
+        "02-10" => Some((Class::III, LiturgicalColor::White)),  // St. Scholastica (Virgin-Abbess, not Martyr)
         "02-11" => Some((Class::III, LiturgicalColor::White)),  // Apparition of BVM (Lourdes)
         "02-14" => Some((Class::III, LiturgicalColor::Red)),    // St. Valentine
         "02-15" => Some((Class::IV, LiturgicalColor::White)),   // Sts. Faustinus & Jovita
@@ -162,15 +162,15 @@ fn sanctoral_rank_1962(key: &str) -> Option<(Class, LiturgicalColor)> {
 
         // MAY
         "05-01" => Some((Class::II, LiturgicalColor::White)),   // St. Joseph the Worker (added 1955, retained 1962)
-        "05-02" => Some((Class::III, LiturgicalColor::Red)),    // Sts. Philip & James
-        "05-03" => Some((Class::II, LiturgicalColor::Red)),     // Finding of the Holy Cross
+        // 05-02: removed (Sts. Philip & James relocated to 05-11 in 1962 after St. Joseph the Worker placed on 05-01)
+        // 05-03: removed (Inventio Sanctae Crucis abolished by 1960 Codex Rubricarum n.103; does not exist in 1962 calendar)
         "05-04" => Some((Class::IV, LiturgicalColor::White)),   // St. Monica
         "05-05" => Some((Class::IV, LiturgicalColor::White)),   // St. Pius V
         "05-06" => Some((Class::IV, LiturgicalColor::Red)),     // St. John Before the Latin Gate
         "05-07" => Some((Class::IV, LiturgicalColor::White)),   // St. Stanislaus
         "05-09" => Some((Class::IV, LiturgicalColor::Red)),     // St. Gregory Nazianzus
         "05-10" => Some((Class::III, LiturgicalColor::Red)),    // Sts. Antoninus (or St. Gordian)
-        "05-11" => Some((Class::IV, LiturgicalColor::Red)),     // Sts. Mamertus
+        "05-11" => Some((Class::II, LiturgicalColor::Red)),     // Sts. Philip and James, Apostles (relocated from 05-02 in 1962)
         "05-12" => Some((Class::III, LiturgicalColor::Red)),    // Sts. Nereus & Achilleus / St. Pancras
         "05-13" => Some((Class::III, LiturgicalColor::White)),  // St. Robert Bellarmine
         "05-14" => Some((Class::IV, LiturgicalColor::White)),   // St. Boniface of Tarsus
@@ -283,7 +283,7 @@ fn sanctoral_rank_1962(key: &str) -> Option<(Class, LiturgicalColor)> {
         // SEPTEMBER
         "09-01" => Some((Class::IV, LiturgicalColor::White)),   // St. Giles
         "09-02" => Some((Class::IV, LiturgicalColor::White)),   // St. Stephen, King of Hungary
-        "09-03" => Some((Class::IV, LiturgicalColor::White)),   // St. Pius X
+        "09-03" => Some((Class::III, LiturgicalColor::White)),  // St. Pius X
         "09-05" => Some((Class::IV, LiturgicalColor::White)),   // St. Lawrence Justinian
         "09-08" => Some((Class::II, LiturgicalColor::White)),   // Nativity of BVM (Class II)
         "09-09" => Some((Class::III, LiturgicalColor::White)),  // St. Peter Claver / St. Gorgonius
@@ -308,9 +308,9 @@ fn sanctoral_rank_1962(key: &str) -> Option<(Class, LiturgicalColor)> {
         "09-30" => Some((Class::III, LiturgicalColor::White)),  // St. Jerome
 
         // OCTOBER
-        "10-01" => Some((Class::III, LiturgicalColor::White)),  // St. Remigius / St. Thérèse
+        "10-01" => Some((Class::III, LiturgicalColor::White)),  // St. Remigius (St. Thérèse is 10-03 in 1962, not 10-01)
         "10-02" => Some((Class::III, LiturgicalColor::White)),  // Holy Guardian Angels
-        "10-03" => Some((Class::IV, LiturgicalColor::White)),   // St. Teresa of the Child Jesus
+        "10-03" => Some((Class::III, LiturgicalColor::White)),  // St. Thérèse of the Child Jesus (Class III — canonized 1925; Oct 1 is Novus Ordo only)
         "10-04" => Some((Class::III, LiturgicalColor::White)),  // St. Francis of Assisi
         "10-05" => Some((Class::IV, LiturgicalColor::White)),   // St. Placidus etc.
         "10-06" => Some((Class::III, LiturgicalColor::White)),  // St. Bruno

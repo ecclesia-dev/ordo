@@ -584,7 +584,7 @@ pub fn get_temporal(date: NaiveDate, ly: &LiturgicalYear) -> TemporalFeast {
             3 => "Third Sunday after Easter".into(),
             4 => "Fourth Sunday after Easter".into(),
             5 => "Fifth Sunday after Easter".into(),
-            6 => "Sunday within the Octave of Ascension".into(),
+            6 => "Sixth Sunday after Easter".into(),  // Ascension octave suppressed 1955; no octave designation in 1962
             _ => format!("{}th Sunday after Easter", week),
         };
         return TemporalFeast {
@@ -597,12 +597,25 @@ pub fn get_temporal(date: NaiveDate, ly: &LiturgicalYear) -> TemporalFeast {
         };
     }
 
-    // Ascension octave ferias (days 40–48 from Easter, excluding Ascension itself on day 39)
-    // Must be checked BEFORE the general Eastertide feria fallback — these are Class III.
+    // Ferias after Ascension (days 40–48 from Easter, excluding Ascension on day 39)
+    // The Ascension Octave was suppressed by Pius XII in 1955 (Maxima Redemptionis Nostrae Mysteria).
+    // In the 1962 calendar these are ordinary Eastertide ferias, Class IV — no octave designation.
     if days_from_easter > 39 && days_from_easter < 49 && !is_sun {
+        let feria_num = days_from_easter - 39; // 1 = Friday after Ascension, etc.
+        let name = match feria_num {
+            1 => "Friday after Ascension".into(),
+            2 => "Saturday after Ascension".into(),
+            3 => "Monday after Ascension".into(),
+            4 => "Tuesday after Ascension".into(),
+            5 => "Wednesday after Ascension".into(),
+            6 => "Thursday after Ascension".into(),
+            7 => "Friday after Ascension (2nd)".into(),
+            8 => "Saturday after Ascension (2nd)".into(),
+            _ => format!("Feria {} after Ascension", feria_num),
+        };
         return TemporalFeast {
-            name: "Feria within the Octave of Ascension".into(),
-            class: Class::III,
+            name,
+            class: Class::IV,
             color: LiturgicalColor::White,
             season,
             is_sunday: false,
